@@ -1,0 +1,8 @@
+{
+  "inputs": {
+    "spec": "I want neccessary entity for the system using OpenAPI Spec, based on architecture file",
+    "integration": "junie",
+    "speckit_review_spec_verdict": "",
+    "speckit_review_plan_verdict": ""
+  }
+}

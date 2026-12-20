@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: NewsFeedSystemDesign
+
+newsfeed:
+  fanout:
+    celebrity-threshold: 10000
+  feed:
+    max-timeline-size: 1000
+  edge:
+    rate-limit-per-minute: 10

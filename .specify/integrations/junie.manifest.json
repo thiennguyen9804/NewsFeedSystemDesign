@@ -1,0 +1,16 @@
+{
+  "integration": "junie",
+  "version": "1.4.5",
+  "installed_at": "2026-12-20T12:44:14.339992+00:00",
+  "files": {
+    ".junie/commands/speckit-analyze.md": "a9347bdef654f827c4b7678cf1f4a582f24927b9d9af94831b04b35ada4b260c",
+    ".junie/commands/speckit-clarify.md": "f2f095003c34746382c80b710b5bf5fc6904d538692ee91bba461b56d4daacfc",
+    ".junie/commands/speckit-constitution.md": "a615a10142b4a1979009dc2817d211db7a8bd75fa7bec9017d674fdb451619d7",
+    ".junie/commands/speckit-implement.md": "9408c88f8dc5a3072691dd10ad0505067eb44d63c87a56803b15f84fc39ab44c",
+    ".junie/commands/speckit-converge.md": "39b0917a5bde3ae8aa81fd63b06e197f3b5ab4286f6bbe33e806844ec1ed7071",
+    ".junie/commands/speckit-plan.md": "4fa7b71ae6cb4e271367c4444802d09e86e64fc175586f406e27634251ead397",
+    ".junie/commands/speckit-checklist.md": "0d007e96e530dd77089fc2f0a5a294d9c3066eca8cccae61d0e3fa0ff7540278",
+    ".junie/commands/speckit-specify.md": "3892e0608f68f7786fc199511520016ae37e136a8987180babd2c834fb4b2c09",
+    ".junie/commands/speckit-tasks.md": "267f0cddeb3a843ee9d99cf5c32c1934551de5dd605d9718d3ccea24732d0389"
+  }
+}

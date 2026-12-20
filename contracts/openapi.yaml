@@ -1,0 +1,356 @@
+openapi: 3.0.3
+info:
+  title: News Feed System API
+  version: 1.0.0
+  description: >
+    Contract-first OpenAPI 3.0.3 specification for the News Feed System modular monolith,
+    covering edge endpoints, bounded-context entities, and domain events.
+servers:
+  - url: https://api.example.com
+    description: Production API Edge
+  - url: http://localhost:8080
+    description: Local development server
+paths:
+  /v1/me/feed:
+    post:
+      summary: Publish a new post
+      operationId: createPost
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePostRequest'
+      responses:
+        '201':
+          description: Post created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatePostResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      summary: Retrieve hydrated reverse-chronological news feed
+      operationId: getHydratedFeed
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Paginated hydrated feed items
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedPageResponse'
+        '400':
+          description: Invalid pagination parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    CursorParam:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque pagination cursor for reverse-chronological feed retrieval.
+      schema:
+        type: string
+    LimitParam:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of feed items to return per page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  schemas:
+    CreatePostRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+        media_urls:
+          type: array
+          items:
+            type: string
+            format: uri
+          default: []
+    CreatePostResponse:
+      type: object
+      required:
+        - post_id
+        - created_at
+      properties:
+        post_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    Post:
+      type: object
+      required:
+        - id
+        - author_id
+        - content
+        - media_urls
+        - created_at
+      properties:
+        id:
+          type: string
+        author_id:
+          type: string
+          description: ID-only reference to Identity.UserProfile
+        content:
+          type: string
+        media_urls:
+          type: array
+          items:
+            type: string
+            format: uri
+        created_at:
+          type: string
+          format: date-time
+    AuthorSummary:
+      type: object
+      required:
+        - id
+        - username
+        - avatar_url
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+    FeedActions:
+      type: object
+      required:
+        - liked
+        - replied
+      properties:
+        liked:
+          type: boolean
+        replied:
+          type: boolean
+    FeedCounters:
+      type: object
+      required:
+        - likes
+        - replies
+      properties:
+        likes:
+          type: integer
+          minimum: 0
+        replies:
+          type: integer
+          minimum: 0
+    HydratedFeedItem:
+      type: object
+      required:
+        - post_id
+        - author
+        - content
+        - media_urls
+        - created_at
+        - actions
+        - counters
+      properties:
+        post_id:
+          type: string
+        author:
+          $ref: '#/components/schemas/AuthorSummary'
+        content:
+          type: string
+        media_urls:
+          type: array
+          items:
+            type: string
+            format: uri
+        created_at:
+          type: string
+          format: date-time
+        actions:
+          $ref: '#/components/schemas/FeedActions'
+        counters:
+          $ref: '#/components/schemas/FeedCounters'
+    FeedPageResponse:
+      type: object
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HydratedFeedItem'
+        next_cursor:
+          type: string
+          nullable: true
+    UserProfile:
+      type: object
+      required:
+        - id
+        - username
+        - avatar_url
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+    UserSettings:
+      type: object
+      required:
+        - user_id
+        - muted_user_ids
+        - blocked_user_ids
+        - visibility
+      properties:
+        user_id:
+          type: string
+          description: ID-only reference to Identity.UserProfile
+        muted_user_ids:
+          type: array
+          items:
+            type: string
+        blocked_user_ids:
+          type: array
+          items:
+            type: string
+        visibility:
+          type: string
+          enum:
+            - public
+            - followers_only
+            - private
+    Relationship:
+      type: object
+      required:
+        - follower_id
+        - followee_id
+        - is_celebrity
+        - created_at
+      properties:
+        follower_id:
+          type: string
+          description: ID-only reference to Identity.UserProfile
+        followee_id:
+          type: string
+          description: ID-only reference to Identity.UserProfile
+        is_celebrity:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+    TimelineEntry:
+      type: object
+      required:
+        - owner_id
+        - post_id
+        - created_at
+      properties:
+        owner_id:
+          type: string
+          description: ID-only reference to Identity.UserProfile
+        post_id:
+          type: string
+          description: ID-only reference to Post.Post
+        created_at:
+          type: string
+          format: date-time
+    PostPublished:
+      type: object
+      required:
+        - event_id
+        - post_id
+        - author_id
+        - created_at
+      properties:
+        event_id:
+          type: string
+        post_id:
+          type: string
+          description: ID-only reference to Post.Post
+        author_id:
+          type: string
+          description: ID-only reference to Identity.UserProfile
+        created_at:
+          type: string
+          format: date-time
+    FanoutPostToUser:
+      type: object
+      required:
+        - post_id
+        - recipient_id
+        - created_at
+      properties:
+        post_id:
+          type: string
+          description: ID-only reference to Post.Post
+        recipient_id:
+          type: string
+          description: ID-only reference to Identity.UserProfile
+        created_at:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
