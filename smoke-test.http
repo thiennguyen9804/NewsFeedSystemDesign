@@ -1,0 +1,19 @@
+@baseUrl = http://localhost:8080
+@token = Bearer user-1
+
+### Publish a post
+POST {{baseUrl}}/v1/me/feed
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "Hello NewsFeed from HTTP smoke test",
+  "media_urls": []
+}
+
+### Retrieve hydrated feed
+GET {{baseUrl}}/v1/me/feed?limit=20
+Authorization: Bearer {{token}}
+
+### Unauthenticated request (expect 401)
+GET {{baseUrl}}/v1/me/feed

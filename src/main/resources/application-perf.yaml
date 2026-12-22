@@ -1,0 +1,3 @@
+newsfeed:
+  edge:
+    rate-limit-per-minute: 10000

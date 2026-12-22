@@ -1,10 +1,10 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 → 2.0.0 (MAJOR: removed automated testing requirement per project governance)
+Version change: 2.0.0 → 3.0.0 (MAJOR: amended Principle V to allow unit tests and root-located BDD/load tests)
 Modified principles:
-- V. Behavior Is Verified at Boundaries → V. No Automated Tests
+- V. No Automated Tests → V. Targeted Testing & Root-Located Suites
 Added sections: None
-Removed sections: Automated testing and integration test gates in Development and Quality Workflow
+Removed sections: Automated test prohibition in Development and Quality Workflow
 Follow-up TODO: Confirm the original ratification date.
 -->
 
@@ -35,11 +35,10 @@ and batched hydration rather than unbounded per-item lookups. Cache and queue im
 MUST be accessed through replaceable interfaces. This bounds resource use while allowing
 storage and delivery infrastructure to evolve.
 
-### V. No Automated Tests
-Automated tests MUST NOT be written in this repository. This includes unit tests, integration
-tests, contract tests, end-to-end tests, and any other automated test suites or test files.
-Verification is performed through architectural review, boundary inspection, and manual checks
-only.
+### V. Targeted Testing & Root-Located Suites
+Unit tests MAY be written under `src/test/` to cover core domain logic. Other test suites—such
+as `k6` load tests and Cucumber/BDD suites—MUST be located at the repository root (for example,
+`load-tests/` or `bdd-tests/` / `cucumber/`), separate from unit tests.
 
 ## Architecture and Security Constraints
 
@@ -53,8 +52,9 @@ MUST preserve these boundaries and support the documented modular-monolith evolu
 
 Specifications, implementation plans, and code reviews MUST assess the principles relevant to
 the change. Reviews MUST verify boundary ownership, contract usage, privacy filtering, and
-adherence to the modular monolith architecture. Automated tests MUST NOT be added. Architectural
-tradeoffs and deviations MUST be documented for review.
+adherence to the modular monolith architecture. Unit tests under `src/test/` and root-located
+BDD/load suites MUST follow Principle V. Architectural tradeoffs and deviations MUST be
+documented for review.
 
 ## Governance
 
@@ -68,4 +68,4 @@ Versioning follows semantic versioning: MAJOR for backward-incompatible governan
 MINOR for new principles or materially expanded requirements, and PATCH for clarifications
 that do not change obligations.
 
-**Version**: 2.0.0 | **Ratified**: TODO(RATIFICATION_DATE): original adoption date not recorded | **Last Amended**: 2026-12-20
+**Version**: 3.0.0 | **Ratified**: TODO(RATIFICATION_DATE): original adoption date not recorded | **Last Amended**: 2026-12-22

@@ -1,6 +1,9 @@
 spring:
   application:
     name: NewsFeedSystemDesign
+  threads:
+    virtual:
+          enabled: true
 
 newsfeed:
   fanout:
