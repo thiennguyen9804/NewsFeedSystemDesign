@@ -12,3 +12,5 @@ newsfeed:
     max-timeline-size: 1000
   edge:
     rate-limit-per-minute: 10
+  security:
+    jwt-secret: ${NEWSFEED_SECURITY_JWT_SECRET:change-me-in-production-min-32-bytes-secret-key}

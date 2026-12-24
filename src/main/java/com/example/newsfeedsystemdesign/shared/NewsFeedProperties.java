@@ -12,6 +12,7 @@ public class NewsFeedProperties {
     private Fanout fanout = new Fanout();
     private Feed feed = new Feed();
     private Edge edge = new Edge();
+    private Security security = new Security();
 
     @Data
     public static class Fanout {
@@ -26,5 +27,10 @@ public class NewsFeedProperties {
     @Data
     public static class Edge {
         private int rateLimitPerMinute = 10;
+    }
+
+    @Data
+    public static class Security {
+        private String jwtSecret = "change-me-in-production-min-32-bytes-secret-key";
     }
 }

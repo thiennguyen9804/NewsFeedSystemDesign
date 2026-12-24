@@ -4,6 +4,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,22 +22,28 @@ import java.io.IOException;
 import java.util.List;
 
 @Configuration
-@Profile({"default", "perf"})
+@Profile("!perf")
+@RequiredArgsConstructor
 public class SecurityConfig {
 
+    private final JwtTokenValidator jwtTokenValidator;
+
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/v1/me/feed/**").authenticated()
                         .anyRequest().permitAll())
-                .addFilterBefore(new BearerTokenFilter(), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new JwtBearerFilter(jwtTokenValidator), UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
-    static class BearerTokenFilter extends OncePerRequestFilter {
+    @RequiredArgsConstructor
+    static class JwtBearerFilter extends OncePerRequestFilter {
+        private final JwtTokenValidator jwtTokenValidator;
+
         @Override
         protected void doFilterInternal(HttpServletRequest request,
                                         @NonNull HttpServletResponse response,
@@ -44,10 +51,10 @@ public class SecurityConfig {
             String header = request.getHeader("Authorization");
             if (header != null && header.startsWith("Bearer ") && header.length() > 7) {
                 String token = header.substring(7).trim();
-                if (!token.isEmpty()) {
-                    var auth = new UsernamePasswordAuthenticationToken(token, null, List.of());
+                jwtTokenValidator.validateAndExtractSubject(token).ifPresent(subject -> {
+                    var auth = new UsernamePasswordAuthenticationToken(subject, null, List.of());
                     SecurityContextHolder.getContext().setAuthentication(auth);
-                }
+                });
             }
             filterChain.doFilter(request, response);
         }
