@@ -11,6 +11,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -37,12 +39,13 @@ class FeedQueryServiceTest {
         OffsetDateTime t2 = t1.plusMinutes(1);
         OffsetDateTime t3 = t1.plusMinutes(2);
 
-        when(timelineRepository.findByOwnerIdOrderByCreatedAtDesc("u1"))
+        Pageable boundedPage = PageRequest.of(0, 3);
+        when(timelineRepository.findByOwnerIdOrderByCreatedAtDesc("u1", boundedPage))
                 .thenReturn(List.of(new TimelineEntryEntity("1", "u1", "p1", t1)));
         when(postQueryPort.findPostsByIds(List.of("p1")))
                 .thenReturn(List.of(new Post("p1", "a1", "normal", List.of(), t1)));
         when(socialGraphPort.getFollowedCelebrityIds("u1")).thenReturn(List.of("c1"));
-        when(postQueryPort.findRecentPostsByAuthors(List.of("c1"), 4))
+        when(postQueryPort.findRecentPostsByAuthors(List.of("c1"), null, boundedPage))
                 .thenReturn(List.of(
                         new Post("p3", "c1", "celeb new", List.of(), t3),
                         new Post("p2", "muted", "hidden", List.of(), t2)
@@ -59,5 +62,41 @@ class FeedQueryServiceTest {
 
         assertThat(page.getItems()).extracting("postId").containsExactly("p3", "p1");
         assertThat(page.getNextCursor()).isNull();
+    }
+
+    @Test
+    void getHydratedFeed_pushesCursorAndLimitToRepositories() {
+        OffsetDateTime cursor = OffsetDateTime.of(2026, 12, 22, 12, 0, 0, 0, ZoneOffset.UTC);
+        Pageable boundedPage = PageRequest.of(0, 3);
+
+        when(timelineRepository.findByOwnerIdAndCreatedAtLessThanOrderByCreatedAtDesc(
+                "u1", cursor, boundedPage))
+                .thenReturn(List.of(
+                        new TimelineEntryEntity("2", "u1", "p2", cursor.minusMinutes(1)),
+                        new TimelineEntryEntity("1", "u1", "p1", cursor.minusMinutes(2)),
+                        new TimelineEntryEntity("0", "u1", "p0", cursor.minusMinutes(3))
+                ));
+        when(postQueryPort.findPostsByIds(List.of("p2", "p1", "p0")))
+                .thenReturn(List.of(
+                        new Post("p2", "a1", "two", List.of(), cursor.minusMinutes(1)),
+                        new Post("p1", "a1", "one", List.of(), cursor.minusMinutes(2)),
+                        new Post("p0", "a1", "zero", List.of(), cursor.minusMinutes(3))
+                ));
+        when(socialGraphPort.getFollowedCelebrityIds("u1")).thenReturn(List.of("c1"));
+        when(postQueryPort.findRecentPostsByAuthors(List.of("c1"), cursor, boundedPage))
+                .thenReturn(List.of(
+                        new Post("p4", "c1", "four", List.of(), cursor.minusSeconds(30))
+                ));
+        when(userQueryPort.canReceivePostFrom("u1", "a1")).thenReturn(true);
+        when(userQueryPort.canReceivePostFrom("u1", "c1")).thenReturn(true);
+        when(userQueryPort.findAuthorSummaries(anyList())).thenReturn(Map.of(
+                "c1", new AuthorSummary("c1", "celeb", null),
+                "a1", new AuthorSummary("a1", "alice", null)
+        ));
+
+        FeedPageResponse page = service.getHydratedFeed("u1", cursor.toString(), 2);
+
+        assertThat(page.getItems()).extracting("postId").containsExactly("p4", "p2");
+        assertThat(page.getNextCursor()).isEqualTo(cursor.minusMinutes(1).toString());
     }
 }

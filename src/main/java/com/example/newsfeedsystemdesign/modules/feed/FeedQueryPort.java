@@ -10,6 +10,7 @@ import com.example.newsfeedsystemdesign.modules.identity.UserQueryPort;
 import com.example.newsfeedsystemdesign.modules.post.PostQueryPort;
 import com.example.newsfeedsystemdesign.modules.socialgraph.SocialGraphPort;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 
@@ -35,14 +36,19 @@ public interface FeedQueryPort {
         public FeedPageResponse getHydratedFeed(String userId, String cursor, Integer limit) {
             int pageSize = (limit == null || limit < 1) ? 20 : Math.min(limit, 100);
             OffsetDateTime cursorTime = (cursor == null || cursor.isBlank()) ? null : OffsetDateTime.parse(cursor);
+            PageRequest boundedPage = PageRequest.of(0, pageSize + 1);
 
-            List<String> timelinePostIds = timelineRepository.findByOwnerIdOrderByCreatedAtDesc(userId).stream()
+            List<String> timelinePostIds = (cursorTime == null
+                    ? timelineRepository.findByOwnerIdOrderByCreatedAtDesc(userId, boundedPage)
+                    : timelineRepository.findByOwnerIdAndCreatedAtLessThanOrderByCreatedAtDesc(
+                            userId, cursorTime, boundedPage)).stream()
                     .map(TimelineEntryEntity::getPostId)
                     .toList();
             List<Post> timelinePosts = postQueryPort.findPostsByIds(timelinePostIds);
 
             List<String> celebrityIds = socialGraphPort.getFollowedCelebrityIds(userId);
-            List<Post> celebrityPosts = postQueryPort.findRecentPostsByAuthors(celebrityIds, pageSize * 2);
+            List<Post> celebrityPosts = postQueryPort.findRecentPostsByAuthors(
+                    celebrityIds, cursorTime, boundedPage);
 
             Map<String, Post> merged = new LinkedHashMap<>();
             timelinePosts.forEach(p -> merged.put(p.getId(), p));
