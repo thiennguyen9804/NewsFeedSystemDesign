@@ -62,12 +62,12 @@ As a developer, I want a data-seeding script for the `sqlite` profile so that us
 
 - **FR-001**: `pom.xml` MUST define a `sqlite` Maven profile (`-Psqlite`) that dynamically includes `org.xerial:sqlite-jdbc` and `org.hibernate.orm:hibernate-community-dialects`.
 - **FR-002**: `src/main/resources/application-sqlite.yaml` MUST configure `spring.datasource.url` (`jdbc:sqlite:./data/newsfeed.db`), `driver-class-name: org.sqlite.JDBC`, and Hibernate `SQLiteDialect`.
-- **FR-003**: A seed script (`scripts/seed-sqlite.sql` or `scripts/seed-sqlite.sh`) MUST populate sample `users`, `user_settings`, `relationships`, and `posts` idempotently.
+- **FR-003**: A seed script (`../../src/main/resources/data.sql` or `scripts/seed-sqlite.sh`) MUST populate sample `users`, `user_settings`, `relationships`, and `posts` idempotently.
 
 ### Key Entities *(include if feature involves data)*
 
 - **application-sqlite.yaml**: Spring `sqlite` profile datasource & JPA config.
-- **scripts/seed-sqlite.sql** & **scripts/seed-sqlite.sh**: Idempotent SQLite seed script.
+- **scripts/data.sql** & **scripts/seed-sqlite.sh**: Idempotent SQLite seed script.
 
 ## Success Criteria *(mandatory)*
 

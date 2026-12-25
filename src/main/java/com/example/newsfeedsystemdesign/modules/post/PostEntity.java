@@ -8,7 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,5 +27,5 @@ public class PostEntity {
     @ElementCollection
     private List<String> mediaUrls = new ArrayList<>();
 
-    private OffsetDateTime createdAt;
+    private Instant createdAt;
 }

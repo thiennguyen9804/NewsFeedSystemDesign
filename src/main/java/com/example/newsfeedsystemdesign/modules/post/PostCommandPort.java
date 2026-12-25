@@ -35,7 +35,7 @@ public interface PostCommandPort {
             OffsetDateTime now = clock.now();
             List<String> urls = mediaUrls == null ? List.of() : mediaUrls.stream().map(URI::toString).toList();
 
-            PostEntity entity = new PostEntity(postId, userId, content, urls, now);
+            PostEntity entity = new PostEntity(postId, userId, content, urls, now.toInstant());
             postRepository.save(entity);
             cacheClient.put("post:" + postId, entity);
 

@@ -7,14 +7,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
+import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 
 public interface PostQueryPort {
     List<Post> findPostsByIds(List<String> postIds);
     List<Post> findRecentPostsByAuthors(List<String> authorIds, int limit);
     List<Post> findRecentPostsByAuthors(
-            List<String> authorIds, OffsetDateTime cursorTime, Pageable pageable);
+            List<String> authorIds, Instant cursorTime, Pageable pageable);
 
     @Service
     @RequiredArgsConstructor
@@ -43,7 +45,7 @@ public interface PostQueryPort {
 
         @Override
         public List<Post> findRecentPostsByAuthors(
-                List<String> authorIds, OffsetDateTime cursorTime, Pageable pageable) {
+                List<String> authorIds, Instant cursorTime, Pageable pageable) {
             if (authorIds.isEmpty() || pageable.getPageSize() <= 0) {
                 return List.of();
             }
@@ -62,7 +64,7 @@ public interface PostQueryPort {
                     e.getAuthorId(),
                     e.getContent(),
                     e.getMediaUrls().stream().map(URI::create).toList(),
-                    e.getCreatedAt()
+                    OffsetDateTime.ofInstant(e.getCreatedAt(), ZoneOffset.UTC)
             );
         }
     }

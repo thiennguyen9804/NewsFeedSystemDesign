@@ -6,7 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,8 +37,8 @@ class SocialGraphServiceTest {
         var service = new SocialGraphPort.SocialGraphService(repository, props);
 
         when(repository.findByFollowerId("u1")).thenReturn(List.of(
-                new RelationshipEntity("1", "u1", "celeb", OffsetDateTime.now()),
-                new RelationshipEntity("2", "u1", "normal", OffsetDateTime.now())));
+                new RelationshipEntity("1", "u1", "celeb", Instant.now()),
+                new RelationshipEntity("2", "u1", "normal", Instant.now())));
         when(repository.countByFolloweeId("celeb")).thenReturn(150L);
         when(repository.countByFolloweeId("normal")).thenReturn(10L);
 

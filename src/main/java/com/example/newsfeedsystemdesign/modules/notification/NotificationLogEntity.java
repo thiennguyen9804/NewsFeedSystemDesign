@@ -7,7 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 
 @Data
 @NoArgsConstructor
@@ -20,5 +20,5 @@ public class NotificationLogEntity {
     private String id;
     private String postId;
     private String authorId;
-    private OffsetDateTime createdAt;
+    private Instant createdAt;
 }

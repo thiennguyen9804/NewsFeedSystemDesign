@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:8080
-@token = Bearer user-1
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEifQ.5l0o-Q-hy-bA1AB_FpgNrEfvlyx7fasV9IPwVa1S2OY
 
 ### Publish a post
 POST {{baseUrl}}/v1/me/feed

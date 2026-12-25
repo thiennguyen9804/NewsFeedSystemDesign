@@ -3,7 +3,7 @@ spring:
     name: NewsFeedSystemDesign
   threads:
     virtual:
-          enabled: true
+      enabled: true
 
 newsfeed:
   fanout:

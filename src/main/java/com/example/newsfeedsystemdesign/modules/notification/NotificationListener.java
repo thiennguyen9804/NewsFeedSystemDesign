@@ -21,7 +21,7 @@ public class NotificationListener {
                 idGenerator.nextId(),
                 event.getPostId(),
                 event.getAuthorId(),
-                event.getCreatedAt()
+                event.getCreatedAt().toInstant()
         ));
     }
 }

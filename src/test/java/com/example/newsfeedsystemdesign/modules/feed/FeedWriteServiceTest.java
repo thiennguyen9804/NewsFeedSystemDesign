@@ -27,9 +27,9 @@ class FeedWriteServiceTest {
         var service = new FeedWritePort.FeedWriteService(repository, idGenerator, props);
 
         OffsetDateTime now = OffsetDateTime.now();
-        TimelineEntryEntity e1 = new TimelineEntryEntity("1", "u1", "p3", now);
-        TimelineEntryEntity e2 = new TimelineEntryEntity("2", "u1", "p2", now.minusSeconds(1));
-        TimelineEntryEntity e3 = new TimelineEntryEntity("3", "u1", "p1", now.minusSeconds(2));
+        TimelineEntryEntity e1 = new TimelineEntryEntity("1", "u1", "p3", now.toInstant());
+        TimelineEntryEntity e2 = new TimelineEntryEntity("2", "u1", "p2", now.minusSeconds(1).toInstant());
+        TimelineEntryEntity e3 = new TimelineEntryEntity("3", "u1", "p1", now.minusSeconds(2).toInstant());
 
         when(idGenerator.nextId()).thenReturn("1");
         when(repository.findByOwnerIdOrderByCreatedAtDesc("u1")).thenReturn(List.of(e1, e2, e3));

@@ -14,7 +14,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,7 +35,7 @@ public interface FeedQueryPort {
         @Override
         public FeedPageResponse getHydratedFeed(String userId, String cursor, Integer limit) {
             int pageSize = (limit == null || limit < 1) ? 20 : Math.min(limit, 100);
-            OffsetDateTime cursorTime = (cursor == null || cursor.isBlank()) ? null : OffsetDateTime.parse(cursor);
+            Instant cursorTime = (cursor == null || cursor.isBlank()) ? null : Instant.parse(cursor);
             PageRequest boundedPage = PageRequest.of(0, pageSize + 1);
 
             List<String> timelinePostIds = (cursorTime == null
@@ -55,7 +55,7 @@ public interface FeedQueryPort {
             celebrityPosts.forEach(p -> merged.putIfAbsent(p.getId(), p));
 
             List<Post> filtered = merged.values().stream()
-                    .filter(p -> cursorTime == null || p.getCreatedAt().isBefore(cursorTime))
+                    .filter(p -> cursorTime == null || p.getCreatedAt().toInstant().isBefore(cursorTime))
                     .filter(p -> userQueryPort.canReceivePostFrom(userId, p.getAuthorId()))
                     .sorted(Comparator.comparing(Post::getCreatedAt).reversed())
                     .toList();

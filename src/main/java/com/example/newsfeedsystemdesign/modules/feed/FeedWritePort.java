@@ -22,7 +22,7 @@ public interface FeedWritePort {
         @Override
         @Transactional
         public void appendToTimeline(String ownerId, String postId, OffsetDateTime createdAt) {
-            repository.save(new TimelineEntryEntity(idGenerator.nextId(), ownerId, postId, createdAt));
+            repository.save(new TimelineEntryEntity(idGenerator.nextId(), ownerId, postId, createdAt.toInstant()));
             int maxSize = properties.getFeed().getMaxTimelineSize();
             List<TimelineEntryEntity> entries = repository.findByOwnerIdOrderByCreatedAtDesc(ownerId);
             if (entries.size() > maxSize) {

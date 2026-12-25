@@ -11,7 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,7 +31,7 @@ public class FeedStepDefinitions {
     @Given("user {string} is followed by {string}")
     public void userIsFollowedBy(String followeeId, String followerId) {
         relationshipRepository.save(new RelationshipEntity(
-                UUID.randomUUID().toString(), followerId, followeeId, OffsetDateTime.now()));
+                UUID.randomUUID().toString(), followerId, followeeId, Instant.now()));
     }
 
     @When("{string} publishes a post with content {string}")
