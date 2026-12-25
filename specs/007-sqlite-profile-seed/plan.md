@@ -4,7 +4,7 @@
 
 ## Summary
 
-Add a `sqlite` Maven profile in `pom.xml` (`org.xerial:sqlite-jdbc` + `org.hibernate.orm:hibernate-community-dialects`), `src/main/resources/application-sqlite.yaml` (`jdbc:sqlite:./data/newsfeed.db`, `SQLiteDialect`), and an idempotent seed script (`../../src/main/resources/data.sql` + `scripts/seed-sqlite.sh`).
+Add a `sqlite` Maven profile in `pom.xml` (`org.xerial:sqlite-jdbc` + `org.hibernate.orm:hibernate-community-dialects`), `src/main/resources/application-sqlite.yaml` (`jdbc:sqlite:./data/newsfeed.db`, `SQLiteDialect`), and an idempotent seed script (`../../src/main/resources/data-sqlite.sql` + `scripts/seed-sqlite.sh`).
 
 ## Technical Context
 

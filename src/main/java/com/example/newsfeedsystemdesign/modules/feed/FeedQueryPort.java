@@ -9,6 +9,7 @@ import com.example.newsfeed.contracts.model.Post;
 import com.example.newsfeedsystemdesign.modules.identity.UserQueryPort;
 import com.example.newsfeedsystemdesign.modules.post.PostQueryPort;
 import com.example.newsfeedsystemdesign.modules.socialgraph.SocialGraphPort;
+import com.example.newsfeedsystemdesign.shared.CacheClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.modulith.NamedInterface;
@@ -27,7 +28,7 @@ public interface FeedQueryPort {
     @Service
     @RequiredArgsConstructor
     class FeedQueryService implements FeedQueryPort {
-        private final TimelineEntryRepository timelineRepository;
+        private final CacheClient cacheClient;
         private final SocialGraphPort socialGraphPort;
         private final PostQueryPort postQueryPort;
         private final UserQueryPort userQueryPort;
@@ -38,11 +39,13 @@ public interface FeedQueryPort {
             Instant cursorTime = (cursor == null || cursor.isBlank()) ? null : Instant.parse(cursor);
             PageRequest boundedPage = PageRequest.of(0, pageSize + 1);
 
-            List<String> timelinePostIds = (cursorTime == null
-                    ? timelineRepository.findByOwnerIdOrderByCreatedAtDesc(userId, boundedPage)
-                    : timelineRepository.findByOwnerIdAndCreatedAtLessThanOrderByCreatedAtDesc(
-                            userId, cursorTime, boundedPage)).stream()
-                    .map(TimelineEntryEntity::getPostId)
+            List<String> timelinePostIds = cacheClient.get(
+                            CachedTimeline.cacheKeyForOwner(userId), CachedTimeline.class)
+                    .orElseGet(() -> new CachedTimeline(userId, List.of()))
+                    .entries().stream()
+                    .filter(entry -> cursorTime == null || entry.createdAt().isBefore(cursorTime))
+                    .limit(boundedPage.getPageSize())
+                    .map(TimelineEntry::postId)
                     .toList();
             List<Post> timelinePosts = postQueryPort.findPostsByIds(timelinePostIds);
 

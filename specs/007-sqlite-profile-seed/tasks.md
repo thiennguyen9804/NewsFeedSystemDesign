@@ -9,4 +9,4 @@ description: "Task list for SQLite Profile, Dynamic Driver Dependency & Seed Scr
 
 - [x] T001 Add `sqlite` Maven `<profile>` (`sqlite-jdbc` + `hibernate-community-dialects`) to `pom.xml`
 - [x] T002 Create `src/main/resources/application-sqlite.yaml` with SQLite datasource and `SQLiteDialect`
-- [x] T003 Create `../../src/main/resources/data.sql` and `scripts/seed-sqlite.sh` (idempotent seed data for `users`, `user_settings`, `relationships`, `posts`)
+- [x] T003 Create `../../src/main/resources/data-sqlite.sql` and `scripts/seed-sqlite.sh` (idempotent seed data for `users`, `user_settings`, `relationships`, `posts`)

@@ -4,6 +4,8 @@ spring:
   threads:
     virtual:
       enabled: true
+  jpa:
+    defer-datasource-initialization: true
 
 newsfeed:
   fanout:
