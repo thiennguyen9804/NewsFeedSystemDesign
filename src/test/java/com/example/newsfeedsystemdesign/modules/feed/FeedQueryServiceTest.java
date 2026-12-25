@@ -23,13 +23,11 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class FeedQueryServiceTest {
 
-    @Mock TimelineEntryRepository timelineRepository;
     @Mock CacheClient cacheClient;
     @Mock SocialGraphPort socialGraphPort;
     @Mock PostQueryPort postQueryPort;
@@ -67,7 +65,6 @@ class FeedQueryServiceTest {
 
         assertThat(page.getItems()).extracting("postId").containsExactly("p3", "p1");
         assertThat(page.getNextCursor()).isNull();
-        verifyNoInteractions(timelineRepository);
     }
 
     @Test
@@ -100,7 +97,6 @@ class FeedQueryServiceTest {
 
         assertThat(page.getItems()).extracting("postId").containsExactly("p4", "p2");
         assertThat(page.getNextCursor()).isEqualTo(cursor.minusMinutes(1).toString());
-        verifyNoInteractions(timelineRepository);
     }
 
     @Test
@@ -116,7 +112,6 @@ class FeedQueryServiceTest {
 
         assertThat(page.getItems()).isEmpty();
         assertThat(page.getNextCursor()).isNull();
-        verifyNoInteractions(timelineRepository);
     }
 
     @Test
@@ -127,6 +122,5 @@ class FeedQueryServiceTest {
         assertThatThrownBy(() -> service.getHydratedFeed("u1", null, 2))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("cache unavailable");
-        verifyNoInteractions(timelineRepository);
     }
 }

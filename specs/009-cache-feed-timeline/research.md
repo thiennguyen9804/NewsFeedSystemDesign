@@ -4,7 +4,7 @@
 
 - **Decision**: Store a typed, feed-owned cached timeline value per owner through `CacheClient`; do not cache post ORM entities.
 - **Rationale**: The timeline owns post references and timestamps, while post hydration remains the post module's responsibility. Typed values avoid coupling cached state to ORM lifecycle and keep the feed module's cache keyspace under its ownership.
-- **Alternatives considered**: Keep using `TimelineEntryEntity` as the cached value; rejected because it couples transient cache state to JPA mapping. Add a new cache product; rejected because the existing abstraction is already the project boundary and product selection is out of scope.
+- **Alternatives considered**: Keep timeline values as JPA entities; rejected because cached state should not depend on ORM mapping. Add a new cache product; rejected because the existing abstraction is already the project boundary and product selection is out of scope.
 
 ## Decision: Add atomic per-key mutation to the cache abstraction
 
@@ -14,7 +14,7 @@
 
 ## Decision: Treat cache miss as empty and never use timeline database fallback
 
-- **Decision**: Missing owner timeline yields no timeline entries; timeline reads and writes do not call `TimelineEntryRepository`.
+- **Decision**: Missing owner timeline yields no timeline entries; timeline reads and writes have no database repository or fallback.
 - **Rationale**: This directly follows FR-001, FR-002, and FR-005, and keeps cache as the requested timeline source of truth.
 - **Alternatives considered**: Load missing data from the database; rejected because it violates the requested cache-only timeline access. Backfill existing rows during migration; out of scope under the current specification.
 

@@ -11,7 +11,7 @@
 ./mvnw test -Dtest=FeedWriteServiceTest,FeedQueryServiceTest
 ```
 
-Expected result: both test classes pass. Tests verify cache-backed append, max-size trimming, bounded cursor reads, cache-miss behavior, and no timeline repository access.
+Expected result: both test classes pass. Tests verify cache-backed append, max-size trimming, bounded cursor reads, cache-miss behavior, and no timeline database fallback.
 
 ## Full validation
 

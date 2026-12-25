@@ -43,11 +43,11 @@
 
 **Goal**: Fanout appends and trims each owner's timeline in cache without timeline database writes.
 
-**Independent Test**: `FeedWriteServiceTest` verifies append, newest-first ordering, configured maximum size, cache failure propagation, and no timeline repository access.
+**Independent Test**: `FeedWriteServiceTest` verifies append, newest-first ordering, configured maximum size, and cache failure propagation.
 
 ### Tests for User Story 1
 
-- [X] T006 [P] [US1] Update `src/test/java/com/example/newsfeedsystemdesign/modules/feed/FeedWriteServiceTest.java` to cover cache append, max-size trimming, same-timestamp ordering, surfaced cache errors, and no `TimelineEntryRepository` interactions
+- [X] T006 [P] [US1] Update `src/test/java/com/example/newsfeedsystemdesign/modules/feed/FeedWriteServiceTest.java` to cover cache append, max-size trimming, same-timestamp ordering, and surfaced cache errors
 
 ### Implementation for User Story 1
 
@@ -61,11 +61,11 @@
 
 **Goal**: Feed retrieval reads cached timeline references with cursor and page bounds, without database fallback.
 
-**Independent Test**: `FeedQueryServiceTest` verifies first-page and cursor reads, bounded selection, empty result on cache miss, surfaced cache errors, and no timeline repository access; existing hydration and visibility behavior remains intact.
+**Independent Test**: `FeedQueryServiceTest` verifies first-page and cursor reads, bounded selection, empty result on cache miss, and surfaced cache errors; existing hydration and visibility behavior remains intact.
 
 ### Tests for User Story 2
 
-- [X] T008 [P] [US2] Update `src/test/java/com/example/newsfeedsystemdesign/modules/feed/FeedQueryServiceTest.java` to cover cached first-page and cursor reads, cache miss, page-size-plus-one behavior, surfaced cache errors, and no `TimelineEntryRepository` interactions
+- [X] T008 [P] [US2] Update `src/test/java/com/example/newsfeedsystemdesign/modules/feed/FeedQueryServiceTest.java` to cover cached first-page and cursor reads, cache miss, page-size-plus-one behavior, and surfaced cache errors
 
 ### Implementation for User Story 2
 
@@ -80,8 +80,9 @@
 **Purpose**: Verify both stories together and check no timeline database path remains in either port
 
 - [X] T010 Run focused validation `./mvnw test -Dtest=FeedWriteServiceTest,FeedQueryServiceTest` as documented in `specs/009-cache-feed-timeline/quickstart.md`
-- [X] T011 Review `src/main/java/com/example/newsfeedsystemdesign/modules/feed/FeedWritePort.java` and `src/main/java/com/example/newsfeedsystemdesign/modules/feed/FeedQueryPort.java` to confirm neither invokes `TimelineEntryRepository` and both surface cache errors without database fallback
+- [X] T011 Review `src/main/java/com/example/newsfeedsystemdesign/modules/feed/FeedWritePort.java` and `src/main/java/com/example/newsfeedsystemdesign/modules/feed/FeedQueryPort.java` to confirm both use cache for timeline data and no timeline JPA entity or repository remains
 - [X] T012 Run the full suite with `./mvnw test` to verify existing root-located Cucumber tests and unrelated feed behavior remain intact
+- [X] T013 Remove `TimelineEntryEntity.java` and `TimelineEntryRepository.java` from `src/main/java/com/example/newsfeedsystemdesign/modules/feed/`, drop the legacy table from `src/main/resources/data.sql` and `src/main/resources/data-sqlite.sql`, and verify absence in `src/test/java/com/example/newsfeedsystemdesign/NewsFeedSystemDesignApplicationTests.java`
 
 ---
 

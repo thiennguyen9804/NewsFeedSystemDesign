@@ -12,7 +12,7 @@ The system supports two core flows:
 
 1. **Feed Publishing (Write Path):** A user creates a post. The post is persisted, cached, and distributed to eligible followers' feeds asynchronously (with a hybrid push/pull strategy for high-follower accounts).
 
-2. **Feed Retrieval (Read Path):** A user fetches a reverse-chronological, hydrated news feed containing post content, author profiles, and interaction state.
+2. **Feed Retrieval (Read Path):** A user fetches a reverse-chronological, hydrated news feed containing post content, author profiles, and interaction state. The feed timeline comes from cache; a cache miss returns no timeline entries and does not fall back to the database.
 
 ### Modular Monolith → Microservice Rules
 
@@ -49,7 +49,7 @@ src/
 | **Social Graph** | Friend/follower edges, follower counts, celebrity flag | `relationships` (graph/adjacency), Graph Cache | `SocialGraphPort` | 
 | **Post** | Create/read posts, store CDN media URLs | `posts`, Post Cache (hot + normal) | `PostCommandPort`, `PostQueryPort`, emits `PostPublished` | 
 | **Fanout** | Consume `PostPublished`, decide push vs. pull, enqueue delivery tasks | Fanout Queue / Jobs | Consumes `PostPublished`, writes to `FeedWritePort` | 
-| **Feed** | Maintain capped timeline index (`<user_id, [post_id]>`), hydrate feed | Feed Timeline Cache/Index | `FeedWritePort`, `FeedQueryPort` | 
+| **Feed** | Maintain capped timeline index (`<user_id, [post_id]>`), hydrate feed | Feed Timeline Cache only; no timeline database reads or writes | `FeedWritePort`, `FeedQueryPort` |
 | **Notification** | Notify friends of new posts | Notification logs | Consumes `PostPublished` | 
 
 ## 3. Domain Contracts & Ports
@@ -143,7 +143,7 @@ FanoutPostToUser {
 
      * **Celebrities / High-follower users (Pull / Fanout-on-Read):** Skip pushing to avoid hotkey overload; followers merge these posts at read time.
 
-5. **Fanout Workers:** Consume `FanoutPostToUser` messages and append `{ post_id, created_at }` to each recipient's timeline index via `FeedWritePort`. Enforce a configurable max timeline size (trim oldest entries).
+5. **Fanout Workers:** Consume `FanoutPostToUser` messages and atomically append `{ post_id, created_at }` to each recipient's timeline cache via `FeedWritePort`. Enforce the configurable max timeline size by trimming oldest entries. Timeline entries are not written to the database.
 
 ### B. Feed Retrieval Flow (Read & Hydration)
 
@@ -151,7 +151,7 @@ FanoutPostToUser {
 
 2. **Feed Module:**
 
-   * Fetch recent `post_id` list from the **News Feed Cache** (reverse chronological, paginated).
+   * Fetch the owner's bounded timeline from the **News Feed Cache** (reverse chronological, cursor-filtered, and limited to page size plus one entry for `hasMore`). A cache miss produces an empty timeline; the feed does not read timeline rows from the database.
 
    * *(Hybrid extension)* If the user follows celebrity/high-follower accounts, pull their latest `post_id`s on-demand and merge in reverse-chronological order.
 
@@ -169,7 +169,7 @@ FanoutPostToUser {
 
 Design repository/cache adapters around these five logical keyspaces so they can be scaled or moved to separate Redis clusters independently:
 
-1. **News Feed Cache:** Stores only IDs (`user_id -> sorted list/set of post_id`), capped to a configurable limit (e.g., latest 500–1000 posts).
+1. **News Feed Cache:** Stores only post IDs and creation timestamps in a newest-first, per-owner timeline, capped to a configurable limit (e.g., latest 500–1000 posts). Appends and trimming are atomic per owner.
 
 2. **Content Cache:** Stores serialized `Post` objects. Partition into **hot** (viral/popular posts) and **normal** tiers.
 
@@ -178,6 +178,8 @@ Design repository/cache adapters around these five logical keyspaces so they can
 4. **Action Cache:** Stores per-user interaction flags (`liked`, `replied`, etc.).
 
 5. **Counters Cache:** Stores aggregate counts (`like_count`, `reply_count`, `follower_count`, `following_count`).
+
+**Current implementation note:** `CacheClient.InMemoryCacheClient` is process-local and volatile; restarts clear cached timelines, and multiple application instances do not share them. The feed uses the cache abstraction so another adapter can replace it, but must preserve atomic per-owner updates. Cache misses do not restore timeline entries from the database.
 
 ## 6. Evolution Path: Modular Monolith → Microservices
 

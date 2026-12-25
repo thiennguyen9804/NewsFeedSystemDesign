@@ -3,9 +3,6 @@ package com.example.newsfeedsystemdesign.modules.feed;
 import com.example.newsfeedsystemdesign.shared.CacheClient;
 import com.example.newsfeedsystemdesign.shared.NewsFeedProperties;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -15,12 +12,8 @@ import java.util.function.UnaryOperator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.verifyNoInteractions;
 
-@ExtendWith(MockitoExtension.class)
 class FeedWriteServiceTest {
-
-    @Mock TimelineEntryRepository repository;
 
     @Test
     void appendToTimeline_trimsOldestBeyondMaxSize() {
@@ -40,7 +33,6 @@ class FeedWriteServiceTest {
         assertThat(cacheClient.get("feed:timeline:u1", CachedTimeline.class).orElseThrow().entries())
                 .extracting(TimelineEntry::postId)
                 .containsExactly("p3", "p2");
-        verifyNoInteractions(repository);
     }
 
     @Test

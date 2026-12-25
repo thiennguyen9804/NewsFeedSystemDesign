@@ -1,3 +1,5 @@
+DROP TABLE IF EXISTS timeline_entries;
+
 INSERT OR IGNORE INTO users (id, username, avatar_url) VALUES
   ('11111111-1111-1111-1111-111111111111', 'alice', 'https://cdn.example.com/avatars/alice.png'),
   ('22222222-2222-2222-2222-222222222222', 'bob', 'https://cdn.example.com/avatars/bob.png'),

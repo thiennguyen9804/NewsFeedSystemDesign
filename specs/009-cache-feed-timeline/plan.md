@@ -4,7 +4,7 @@
 
 ## Summary
 
-Move timeline reads and writes in `FeedQueryPort` and `FeedWritePort` from `TimelineEntryRepository` to the existing cache abstraction. Keep owner timelines ordered newest-first and bounded by the configured maximum. Apply cursor and page bounds to cached entries while preserving hydration, visibility filtering, celebrity-post retrieval, and public feed responses.
+Keep timeline reads and writes in `FeedQueryPort` and `FeedWritePort` exclusively in the existing cache abstraction. Remove timeline persistence, keep owner timelines ordered newest-first and bounded by the configured maximum, and apply cursor and page bounds to cached entries while preserving hydration, visibility filtering, celebrity-post retrieval, and public feed responses.
 
 ## Technical Context
 
@@ -56,7 +56,8 @@ src/main/java/com/example/newsfeedsystemdesign/
 ├── modules/feed/
 │   ├── FeedQueryPort.java
 │   ├── FeedWritePort.java
-│   └── TimelineEntryRepository.java
+│   ├── CachedTimeline.java
+│   └── TimelineEntry.java
 └── shared/
     └── CacheClient.java
 
@@ -65,14 +66,14 @@ src/test/java/com/example/newsfeedsystemdesign/modules/feed/
 └── FeedWriteServiceTest.java
 ```
 
-**Structure Decision**: Keep changes in the existing feed module and use the shared cache interface. Timeline repository methods remain available only to unrelated or transitional callers if any; both feed ports must stop invoking them.
+**Structure Decision**: Keep timeline values and cache operations in the existing feed module behind the shared cache interface. Remove the obsolete JPA timeline entity and repository so Hibernate no longer maps or creates the timeline table.
 
 ## Phase 0: Outline & Research
 
 - Confirm existing cache API and determine how timeline values can be retrieved as a typed value.
 - Define safe bounded timeline update behavior for concurrent fanout writes.
 - Confirm that post hydration and celebrity pull queries remain unchanged.
-- Record cache miss, cache error, and existing database timeline-data behavior.
+- Record cache-miss and cache-error behavior, and remove the obsolete timeline table.
 
 ## Phase 1: Design & Contracts
 
@@ -86,4 +87,4 @@ src/test/java/com/example/newsfeedsystemdesign/modules/feed/
 
 - The current cache adapter is in-memory and volatile. Under the specified cache-miss behavior, restarts or process-local cache loss produce empty timeline portions until entries are written again.
 - Concurrent fanout writes for the same owner must not overwrite one another or violate the configured size bound. Cache mutation semantics must prevent lost updates.
-- A repository-backed timeline table may contain old entries that are intentionally not restored when cache is empty; migration/backfill is out of scope unless product requirements change.
+- Existing timeline table is obsolete and is removed by the profile seed script; cached timelines are not backfilled from old rows.
